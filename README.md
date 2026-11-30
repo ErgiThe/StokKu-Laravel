@@ -1,0 +1,17 @@
+# Nama Aplikasi: **StokKu**
+
+## Permasalahan:
+Pencatatan stok secara manual sering menyebabkan selisih data barang, keterlambatan mengetahui produk yang hampir habis, serta kesulitan melacak arus barang masuk dan keluar secara akurat.
+
+## Tema & Tujuan:
+Mengusung tema Manajemen Inventaris Ritel Digital, aplikasi ini bertujuan untuk mengotomatisasi pencatatan keluar-masuk barang, memantau ketersediaan stok secara real-time, dan meminimalkan risiko kehabisan maupun penumpukan barang di toko.
+
+# Anggota Kelompok
+- **Ergi Galang Ananda** - 10124146
+- **Redho Aljabar** - 10124141
+
+# Teknologi yang Digunakan
+- **Backend:** PHP 8.1.10, Laravel 10.50.5
+- **Frontend:** Bootstrap
+- **Database:** MySQL
+- **Tools:** Composer, Git, GitHub
