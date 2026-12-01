@@ -11,8 +11,8 @@ Mengusung tema Manajemen Inventaris Ritel Digital, aplikasi ini bertujuan untuk 
 - **Redho Aljabar** - 10124141
 
 # Teknologi yang Digunakan
-- **Backend:** PHP 8.1.10, Laravel 10.50.5, NodeJS v22.21.0
-- **Frontend:** Bootstrap
+- **Backend:** PHP 8.1.10, Laravel 10.50.5
+- **Frontend:** Bootstrap, NodeJS v22.21.0
 - **Database:** MySQL
 - **Tools:** Composer, Git, GitHub
 
