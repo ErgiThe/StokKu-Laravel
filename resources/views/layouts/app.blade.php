@@ -32,6 +32,7 @@
                     @auth
                     <ul class="navbar-nav me-auto">
                         <a class="nav-link" href="{{ route('categories.index') }}">Daftar Kategori</a>
+                        <a class="nav-link" href="{{ route('products.index') }}">Daftar Produk</a>
                     </ul>
                     @endauth
 
@@ -84,7 +85,11 @@
 
         <!-- main content -->
         <main class="py-4">
+            <div class="row justify-content-center">
+            <div class='col-md-8'>
             @yield('content')
+            </div>
+            </div>
         </main>
     </div>
 </body>
