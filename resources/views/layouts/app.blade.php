@@ -31,7 +31,13 @@
                     <!-- Left Side Of Navbar -->
                     @auth
                     <ul class="navbar-nav me-auto">
-                        <a class="nav-link" href="{{ route('categories.index') }}">Daftar Kategori</a>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('categories.*')? 'active fw-semibold' : '' }}" href="{{ route('categories.index') }}">Daftar Kategori</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('suppliers.*')? 'active fw-semibold' : '' }}" href="{{ route('suppliers.index') }}">Daftar Supplier</a>
+                        </li>
                     </ul>
                     @endauth
 
