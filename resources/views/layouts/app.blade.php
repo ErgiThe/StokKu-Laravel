@@ -31,6 +31,8 @@
                     <!-- Left Side Of Navbar -->
                     @auth
                     <ul class="navbar-nav me-auto">
+                        <a class="nav-link" href="{{ route('categories.index') }}">Daftar Kategori</a>
+                        <a class="nav-link" href="{{ route('products.index') }}">Daftar Produk</a>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('categories.*')? 'active fw-semibold' : '' }}" href="{{ route('categories.index') }}">Daftar Kategori</a>
                         </li>
@@ -90,7 +92,11 @@
 
         <!-- main content -->
         <main class="py-4">
+            <div class="row justify-content-center">
+            <div class='col-md-8'>
             @yield('content')
+            </div>
+            </div>
         </main>
     </div>
 </body>
