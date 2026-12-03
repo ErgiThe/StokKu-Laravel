@@ -42,6 +42,10 @@
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('products.*')? 'active fw-semibold' : '' }}" href="{{ route('products.index') }}">Daftar Produk</a>
                         </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('transactions.*')? 'active fw-semibold' : '' }}" href="{{ route('transactions.index') }}">Daftar Transaksi</a>
+                        </li>
                     </ul>
                     @endauth
 
