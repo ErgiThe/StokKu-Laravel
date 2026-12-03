@@ -33,6 +33,13 @@
                     <ul class="navbar-nav me-auto">
                         <a class="nav-link" href="{{ route('categories.index') }}">Daftar Kategori</a>
                         <a class="nav-link" href="{{ route('products.index') }}">Daftar Produk</a>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('categories.*')? 'active fw-semibold' : '' }}" href="{{ route('categories.index') }}">Daftar Kategori</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('suppliers.*')? 'active fw-semibold' : '' }}" href="{{ route('suppliers.index') }}">Daftar Supplier</a>
+                        </li>
                     </ul>
                     @endauth
 
