@@ -20,5 +20,6 @@ Mengusung tema Manajemen Inventaris Ritel Digital, aplikasi ini bertujuan untuk 
 1. installasi depedensi (cukup satu kali saja):
     1. `composer install` untuk menginstall depedensi php yang dibutuhkan. (fitur autentikasi)
     2. `npm install` untuk menginstall library yang dibutuhkan aplikasi. (fitur antarmuka)
+2. Aktifkan layanan basis data mysql (mysql server) melalui xampp/laragon
 2. `npm run dev` hanya dilakukan untuk menguji / testing saja. atau `npm run build` jika proyek sudah jadi. untuk menjalankan layanan antarmuka (frontend server)
 3. `php artisan serve` untuk menjalankan aplikasi utama.
