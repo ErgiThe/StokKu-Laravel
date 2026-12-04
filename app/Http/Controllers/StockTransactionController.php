@@ -12,194 +12,196 @@ use Illuminate\Validation\ValidationException;
 class StockTransactionController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * READ: menampilkan riwayat transaksi stok beseta relasi produk & user
      */
     public function index()
     {
-        //
-        $transactions = StockTransaction::with(['product', 'user'])->latest()->get();
-        return view('transactions.index', compact('transactions'));
+        $transactions = StockTransaction::with(['product', 'user'])
+            ->latest('transaction_date')
+            ->latest('id')
+            ->get();
+
+        return view('stock_transactions.index', compact('transactions'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * CREATE (Form): menampilkan form untuk catat transaksi baru
      */
     public function create()
     {
-        //
-        $products = Product::all();
-        return view('transactions.create', compact('products'));
+        $products = Product::orderBy('name')->get();
+
+        return view('stock_transactions.create', compact('products'));
     }
 
     /**
-     * Store a newly created resource in storage.
+     * CREATE (Simpan): validasi input, cek stok, lalu simpan & update stok produk
      */
     public function store(Request $request)
     {   
         // Validasi Input
         $validated = $request->validate([
-        'product_id' => 'required|exists:products,id',
-        'type' => 'required|in:masuk,keluar',
-        'quantity' => 'required|integer|min:1',
-        'transaction_date' => 'required|date',
-        'notes' => 'nullable|string'
+            'product_id'        => 'required|exists:products,id',
+            'type'              => 'required|in:masuk,keluar',
+            'quantity'          => 'required|integer|min:1',
+            'transaction_date'  => 'required|date',
+            'notes'             => 'nullable|string|max:500',
+        ], [
+            'product_id.required'       => 'Produk wajib dipilih.',
+            'product_id.exists'         => 'Produk yang dipilih tidak valid.',
+            'type.required'             => 'Jenis transaksi wajib dipilih.',
+            'type.in'                   => 'Jenis transaksi harus masuk atau keluar.',
+            'quantity.required'         => 'Jumlah barang wajib diisi.',
+            'quantity.integer'          => 'Jumlah barang harus berupa angka bulat.',
+            'quantity.min'              => 'Jumlah barang minimal 1.',
+            'transaction_date.required' => 'Tanggal transaksi wajib diisi.',
+            'transaction_date.date'     => 'Format tanggal tidak valid.',
+            'notes.max'                 => 'Catatan maksimal 500 karakter.',
         ]);
 
-        // cek tipe transaksi, untuk mencatat barang masuk / keluar
-        if ($request->type === 'masuk'):
-            $product->increment('stock', $request->quantity);
-        elseif ($request->type === 'keluar'):
-            if ($product->stock >= $request->quantity):
-                $product->decrement('stock', $request->quantity);
-            else:
-                // gagal karena produk yang diminta lebih banyak daripada yang ada distok
-                return redirect()->back()
+        $product = Product::findOrFail($validated['product_id']);
+
+        if ($validated['type'] === 'keluar' && $product->stock < $validated['quantity']) {
+            return back()
                 ->withInput()
-                ->withErrors(['quantity' => 'Stok tidak mencukupi! Sisa stok saat ini: ' . $product->stock]);
-            endif;
-        endif;
+                ->withErrors(['quantity' => 'Stok tidak mencukupi. Stok tersedia saat ini: ' . $product->stock . '.',]);
+        }
 
-        // Simpan Transaksi
-        StockTransaction::create([
-            'product_id' => $validated['product_id'],
-            'user_id' => auth()->id(),
-            'type' => $validated['type'],
-            'quantity' => $validated['quantity'],
-            'transaction_date' => $validated['transaction_date'],
-            'notes' => $validated['notes'] ?? null,
-        ]);
+        DB::transaction(function () use ($validated, $product) {
+            StockTransaction::create([
+                'product_id'        => $validated['product_id'],
+                'user_id'           => auth()->id(),
+                'type'              => $validated['type'],
+                'quantity'          => $validated['quantity'],
+                'transaction_date'  => $validated['transaction_date'],
+                'notes'             => $validated['notes'] ?? null,
+            ]);
 
-        return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil dicatat.');
+            if ($validated['type'] === 'masuk') {
+                $product->increment('stock', $validated['quantity']);
+            } else {
+                $product->decrement('stock', $validated['quantity']);
+            }
+        });
+
+        return redirect()
+            ->route('stock-transactions.index')
+            ->with('success', 'Transaksi berhasil dicatat dan stok produk telah diperbarui.');
     }
 
     /**
-     * Display the specified resource.
+     * SHOW: diahlikan ke halaman daftar transaksi
      */
-    public function show(string $id)
+    public function show(StockTransaction $stockTransaction)
     {
-        //
-        $transaction = StockTransaction::findOrFail($id);
-        return view('transactions.show', compact('transaction'));
+        return redirect()->route('stock-transactions.index');
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * UPDATE (Form): menampilkan form edit transaksi
      */
-    public function edit(string $id)
+    public function edit(StockTransaction $stockTransaction)
     {
-        //
-        $transaction = StockTransaction::findOrFail($id);
-        $product = Product::all();
-        return view('transactions.edit', compact('transaction', 'product'));
+        $products = Product::orderBy('name')->get();
+
+        return view('stock_transactions.edit', compact('stockTransaction', 'products'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * UPDATE (Simpan): hitung ulang stok lama & stok baru agar agar tetap akurat
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, StockTransaction $stockTransaction)
     {
-        // Validasi Input
         $validated = $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'type' => 'required|in:masuk,keluar',
-            'quantity' => 'required|integer|min:1',
-            'transaction_date' => 'required|date',
-            'notes' => 'nullable|string'
+            'product_id'        => 'required|exists:products,id',
+            'type'              => 'required|in:masuk,keluar',
+            'quantity'          => 'required|integer|min:1',
+            'transaction_date'  => 'required|date',
+            'notes'             => 'nullable|string|max:500',
+        ], [
+            'product_id.required'       => 'Produk wajib dipilih.',
+            'product_id.exists'         => 'Produk yang dipilih tidak valid.',
+            'type.required'             => 'Jenis transaksi wajib dipilih.',
+            'type.in'                   => 'Jenis transaksi harus masuk atau keluar.',
+            'quantity.required'         => 'Jumlah barang wajib diisi.',
+            'quantity.integer'          => 'Jumlah barang harus berupa angka bulat.',
+            'quantity.min'              => 'Jumlah barang minimal 1.',
+            'transaction_date.required' => 'Tanggal transaksi wajib diisi.',
+            'transaction_date.date'     => 'Format tanggal tidak valid.',
+            'notes.max'                 => 'Catatan maksimal 500 karakter.',
         ]);
 
-        // ambil model
-        $transaction = StockTransaction::findOrFail($id);
+        $oldProduct = Product::findOrFail($stockTransaction->product_id);
+        $newProduct = ($oldProduct->id == $validated['product_id'])
+            ? $oldProduct
+            : Product::findOrFail($validated['product_id']);
 
-        try {
-            DB::transaction(function () use ($validated, $transaction) {
-                // Kunci baris produk lama untuk mencegah race condition
-                $oldProduct = Product::lockForUpdate()->findOrFail($transaction->product_id);
-
-                // 2. Kembalikan (Revert) stok dari transaksi lama
-                if ($transaction->type === 'masuk') {
-                    // Jika dulu barang masuk, maka saat dibatalkan stok dikurangi
-                    // Cek dulu apakah stok cukup untuk dikurangi (antisipasi stok sudah terpakai transaksi lain)
-                    if ($oldProduct->stock < $transaction->quantity) {
-                        throw ValidationException::withMessages([
-                            'quantity' => 'Stok produk saat ini (' . $oldProduct->stock . ') tidak mencukupi untuk membatalkan transaksi masuk sebelumnya.'
-                        ]);
-                    }
-                    $oldProduct->decrement('stock', $transaction->quantity);
-                } else {
-                    // Jika dulu barang keluar, maka saat dibatalkan stok dikembalikan
-                    $oldProduct->increment('stock', $transaction->quantity);
-                }
-
-                // 3. Ambil produk baru (bisa produk yang sama atau berbeda)
-                $newProduct = ($transaction->product_id == $validated['product_id'])
-                    ? $oldProduct
-                    : Product::lockForUpdate()->findOrFail($validated['product_id']);
-
-                // 4. Terapkan efek transaksi baru ke stok
-                if ($validated['type'] === 'keluar') {
-                    // Validasi jika stok tidak mencukupi untuk transaksi keluar
-                    if ($newProduct->stock < $validated['quantity']) {
-                        throw ValidationException::withMessages([
-                            'quantity' => 'Stok produk tidak mencukupi. Sisa stok tersedia: ' . $newProduct->stock
-                        ]);
-                    }
-                    $newProduct->decrement('stock', $validated['quantity']);
-                } else {
-                    $newProduct->increment('stock', $validated['quantity']);
-                }
-
-                // 5. Perbarui data transaksi (Gunakan array syntax $validated['...'])
-                $transaction->update([
-                    'product_id'       => $validated['product_id'],
-                    'user_id'          => auth()->id(),
-                    'type'             => $validated['type'],
-                    'quantity'         => $validated['quantity'],
-                    'transaction_date' => $validated['transaction_date'],
-                    'notes'            => $validated['notes'] ?? null,
-                ]);
-            });
-        } catch (ValidationException $e) {
-            // Kembalikan ke form edit beserta pesan error validasi stok
-            return back()->withErrors($e->errors())->withInput();
+        // 1. Batalkan  efek transaksi lama pada stok (simulasi di memori)
+        if ($stockTransaction->type === 'masuk') {
+            $oldProduct->stock -= $stockTransaction->quantity;
+        } else {
+            $oldProduct->stock += $stockTransaction->quantity;
         }
 
-        return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil diperbarui.');
+        // 2. Terapkan efek transaksi baru pada stok (simulasi di memori)
+        if ($validated['type'] === 'masuk') {
+            $newProduct->stock += $validated['quantity'];
+        } else {
+            $newProduct->stock -= $validated['quantity'];
+        }
+
+        // 3. Cegah stok menjadi minus
+        if ($oldProduct->stock < 0 || $newProduct->stock < 0) {
+            return back()
+                ->withInput()
+                ->withErrors(['quantity' => 'Perubahan gagal karena menyebabkan stok produk menjadi minus.',]);
+        }
+
+        // 4. Simpan semua perubahan sekaligus
+        DB::transaction(function () use ($oldProduct, $newProduct, $stockTransaction, $validated) {
+            // Update stok produk lama & baru
+            $oldProduct->save();
+
+            if ($newProduct->id !== $oldProduct->id) {
+                $newProduct->save();
+            }
+
+            $stockTransaction->update($validated);
+        });
+
+        return redirect()
+            ->route('stock-transactions.index')
+            ->with('success', 'Data transaksi berhasil diperbarui dan stok produk disesuaikan.');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * DELETE: menghapus transaksi & mengembalikan stok produk ke kondisi semula 
      */
-    public function destroy(string $id)
+    public function destroy(StockTransaction $stockTransaction)
     {
-        $transaction = StockTransaction::findOrFail($id);
+        $product = Product::findOrFail($stockTransaction->product_id);
 
-        try {
-            DB::transaction(function () use ($transaction) {
-                // Kunci baris produk terkait
-                $product = Product::lockForUpdate()->findOrFail($transaction->product_id);
-
-                // Kembalikan (Revert) stok produk
-                if ($transaction->type === 'masuk') {
-                    // Jika menghapus transaksi masuk, stok harus dikurangi kembali
-                    if ($product->stock < $transaction->quantity) {
-                        throw ValidationException::withMessages([
-                            'error' => 'Transaksi tidak dapat dihapus karena sebagian stok dari transaksi ini sudah terpakai (Sisa stok: ' . $product->stock . ').'
-                        ]);
-                    }
-                    $product->decrement('stock', $transaction->quantity);
-                } else {
-                    // Jika menghapus transaksi keluar, stok dikembalikan
-                    $product->increment('stock', $transaction->quantity);
-                }
-
-                // Hapus data transaksi
-                $transaction->delete();
-            });
-        } catch (ValidationException $e) {
-            // Mengembalikan error ke halaman index (tampilkan via session('error') atau $errors->first('error'))
-            return back()->with('error', $e->errors()['error'][0]);
+        if ($stockTransaction->type === 'masuk' && $product->stock < $stockTransaction->quantity) {
+            return redirect()
+                ->route('stock-transactions.index')
+                ->with('error', 'Transaksi masuk ini tidak dapat dihapus karena stoknya sudah terpakai.');
         }
 
-        return redirect()->route('transactions.index')->with('success', 'Transaksi berhasil dihapus dan stok telah disesuaikan.');
+        DB::transaction(function () use ($stockTransaction, $product) {
+
+            // Kembalikan efek transaksi pada stok produk
+            if ($stockTransaction->type === 'masuk') {
+                $product->decrement('stock', $stockTransaction->quantity);
+            } else {
+                $product->increment('stock', $stockTransaction->quantity);
+            }
+
+            // Hapus transaksi
+            $stockTransaction->delete();
+        });
+
+        return redirect()
+            ->route('stock-transactions.index')
+            ->with('success', 'Transaksi berhasil dihapus dan stok produk telah dikembalikan.');
     }
 }

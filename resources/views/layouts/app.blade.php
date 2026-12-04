@@ -32,19 +32,19 @@
                     @auth
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('suppliers.*')? 'active fw-semibold' : '' }}" href="{{ route('suppliers.index') }}">Daftar Supplier</a>
-                        </li>
-                        
-                        <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('categories.*')? 'active fw-semibold' : '' }}" href="{{ route('categories.index') }}">Daftar Kategori</a>
+                            <a class="nav-link {{ request()->routeIs('categories.*')? 'active fw-semibold' : '' }}" href="{{ route('categories.index') }}">Kategori</a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('products.*')? 'active fw-semibold' : '' }}" href="{{ route('products.index') }}">Daftar Produk</a>
+                            <a class="nav-link {{ request()->routeIs('products.*')? 'active fw-semibold' : '' }}" href="{{ route('products.index') }}">Produk</a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link {{ request()->routeIs('transactions.*')? 'active fw-semibold' : '' }}" href="{{ route('transactions.index') }}">Daftar Transaksi</a>
+                            <a class="nav-link {{ request()->routeIs('stock-transactions.*')? 'active fw-semibold' : '' }}" href="{{ route('stock-transactions.index') }}">Transaksi</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('suppliers.*')? 'active fw-semibold' : '' }}" href="{{ route('suppliers.index') }}">Supplier</a>
                         </li>
                     </ul>
                     @endauth

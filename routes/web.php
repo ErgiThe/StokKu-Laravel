@@ -29,5 +29,5 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('categories', CategoryController::class);
     Route::resource('products', ProductController::class);
     Route::resource('suppliers', SupplierController::class);
-    Route::resource('transactions', StockTransactionController::class);
+    Route::resource('stock-transactions', StockTransactionController::class);
 });
