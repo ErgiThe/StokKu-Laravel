@@ -17,6 +17,8 @@ Mengusung tema Manajemen Inventaris Ritel Digital, aplikasi ini bertujuan untuk 
 - **Tools:** Composer, Git, GitHub
 
 ## cara menjalankan aplikasi:
-1. `npm install` untuk menginstall library yang dibutuhkan aplikasi. (cukup jalankan satu kali saja)
-2. `npm run dev` jika sedang menguji / testing saja. atau `npm run build` jika proyek sudah jadi. untuk menjalankan layanan antarmuka (frontend server)
+1. installasi depedensi (cukup satu kali saja).
+    a. `composer install` untuk menginstall depedensi php yang dibutuhkan. (fitur autentikasi)
+    a. `npm install` untuk menginstall library yang dibutuhkan aplikasi. (fitur antarmuka)
+2. `npm run dev` hanya dilakukan untuk menguji / testing saja. atau `npm run build` jika proyek sudah jadi. untuk menjalankan layanan antarmuka (frontend server)
 3. `php artisan serve` untuk menjalankan aplikasi utama.
