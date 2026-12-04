@@ -32,6 +32,10 @@
                     @auth
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('home')? 'active fw-semibold' : '' }}" href="{{ route('home') }}">Dashboard</a>
+                        </li>
+                        
+                        <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('categories.*')? 'active fw-semibold' : '' }}" href="{{ route('categories.index') }}">Kategori</a>
                         </li>
 
@@ -99,9 +103,9 @@
         <!-- main content -->
         <main class="py-4">
             <div class="row justify-content-center">
-            <div class='col-md-8'>
-            @yield('content')
-            </div>
+                <div class='col-md-8'>
+                    @yield('content')
+                </div>
             </div>
         </main>
     </div>
