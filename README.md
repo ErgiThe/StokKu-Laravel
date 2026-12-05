@@ -17,9 +17,18 @@ Mengusung tema Manajemen Inventaris Ritel Digital, aplikasi ini bertujuan untuk 
 - **Tools:** Composer, Git, GitHub
 
 ## cara menjalankan aplikasi:
-1. installasi depedensi (cukup satu kali saja):
+### installasi aplikasi (cukup jalankan satu kali):
+1. jika anda menggunakan **Local Web Server Stack/Local Development Environment**. lokasikan folder ini ke tempat folder ...laragon/www (laragon) atau ...xampp/htdocs (xampp).
+2. jalankan basis data (mysql server). jalankan perintah `mysqld` pada cmd. atau jika menggunakan local web server stack: aktifkan MySQL server. 
+3. installasi depedensi (cukup satu kali saja):
     1. `composer install` untuk menginstall depedensi php yang dibutuhkan. (fitur autentikasi)
     2. `npm install` untuk menginstall library yang dibutuhkan aplikasi. (fitur antarmuka)
-2. Aktifkan layanan basis data mysql (mysql server) melalui xampp/laragon
+4. copy & paste file **.env.example** menjadi **.env**
+5. `php artisan key:generate` untuk mengisi kunci enkripsi aplikasi (APP_KEY) secara otomatis di dalam file .env.
+6. `php artisan migrate` untuk membuat database dan struktur tabel pada database mysql.
+7. `php artisan db:seed` generate data statis untuk keperluan testing saja.
+
+### menjalankan aplikasi:
+1. pastikan basis data mysql (mysql server) aktif.
 2. `npm run dev` hanya dilakukan untuk menguji / testing saja. atau `npm run build` jika proyek sudah jadi. untuk menjalankan layanan antarmuka (frontend server)
 3. `php artisan serve` untuk menjalankan aplikasi utama.
