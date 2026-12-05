@@ -13,7 +13,7 @@ Mengusung tema Manajemen Inventaris Ritel Digital, aplikasi ini bertujuan untuk 
 # Teknologi yang Digunakan
 - **Backend:** PHP 8.1.10, Laravel 10.50.5
 - **Frontend:** Bootstrap, NodeJS v22.21.0
-- **Database:** MySQL
+- **Database:** MySQL, Ver 8.0.30 for Win64 on x86_64 (MySQL Community Server - GPL)
 - **Tools:** Composer, Git, GitHub
 
 ## cara menjalankan aplikasi:
